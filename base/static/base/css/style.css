@@ -1,0 +1,13 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #f4f4f4;
+}
+
+h2 {
+    color: #007bff; /* Le titre sera bleu */
+}
+
+p {
+    font-size: 18px;
+}

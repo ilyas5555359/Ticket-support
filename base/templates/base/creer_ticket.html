@@ -1,0 +1,55 @@
+{% extends 'base/layout.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h3 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Créer un Nouveau Ticket</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="titre" class="form-label fw-bold">Titre du problème</label>
+                            {{ form.titre }}
+                            {{ form.titre.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categorie" class="form-label fw-bold">Catégorie</label>
+                            {{ form.categorie }}
+                            {{ form.categorie.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="priorite" class="form-label fw-bold">Niveau de Priorité</label>
+                            {{ form.priorite }}
+                            {{ form.priorite.errors }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-bold">Description détaillée</label>
+                            {{ form.description }}
+                            {{ form.description.errors }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="fichier_joint" class="form-label fw-bold">Pièce jointe</label>
+                            {{ form.fichier_joint }}
+                            {{ form.fichier_joint.errors }}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary me-md-2">Annuler</a>
+                            <button type="submit" class="btn btn-primary px-4">Envoyer le Ticket</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

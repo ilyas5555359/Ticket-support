@@ -1,0 +1,82 @@
+{% extends 'base/layout.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-4">
+            <h2 class="mb-0">Mes Tickets</h2>
+        </div>
+        <div class="col-md-8 text-end">
+            <div class="d-flex justify-content-end gap-2">
+                <form method="GET" action="{% url 'home' %}" class="d-flex shadow-sm w-75">
+                    <input 
+                        type="text" 
+                        name="q" 
+                        placeholder="Rechercher par titre ou description..." 
+                        class="form-control me-2"
+                        value="{{ query|default:'' }}"
+                    >
+                    <button type="submit" class="btn btn-primary">Chercher</button>
+                    {% if query %}
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary ms-2">Reset</a>
+                    {% endif %}
+                </form>
+                
+                <a href="{% url 'creer_ticket' %}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Nouveau Ticket
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="row">
+        {% if tickets %}
+            {% for ticket in tickets %}
+            <div class="col-md-12 mb-3">
+                <div class="card shadow-sm border-start border-4 {% if ticket.priorite == 'HAUTE' %}border-danger{% elif ticket.priorite == 'MOYENNE' %}border-warning{% else %}border-info{% endif %}">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <a href="{% url 'detail_ticket' ticket.id %}" class="text-decoration-none text-dark fw-bold">
+                                    #{{ ticket.id }} - {{ ticket.titre }}
+                                </a>
+                            </h5>
+                            <small class="text-muted">
+                                Créé le {{ ticket.date_creation|date:"d/m/Y H:i" }} par <strong>{{ ticket.user.username }}</strong>
+                                · {{ ticket.categorie }}
+                                {% if ticket.agent %}· Agent: {{ ticket.agent.username }}{% endif %}
+                            </small>
+                        </div>
+                        
+                        <div class="text-end">
+                            <span class="badge rounded-pill {% if ticket.statut == 'OUVERT' %}bg-danger{% elif ticket.statut == 'EN_COURS' %}bg-primary{% elif ticket.statut == 'EN_ATTENTE' %}bg-warning text-dark{% elif ticket.statut == 'RESOLU' %}bg-success{% else %}bg-secondary{% endif %} mb-2 d-block">
+                                {{ ticket.get_statut_display|default:ticket.statut }}
+                            </span>
+                            <span class="badge bg-light text-dark border">
+                                Priorité: {{ ticket.get_priorite_display|default:ticket.priorite }}
+                            </span>
+                            {% if ticket.sla_depasse %}
+                                <span class="badge bg-danger d-block mt-2">SLA dépassé</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="alert alert-info shadow-sm">
+                    {% if query %}
+                        Aucun ticket ne correspond à votre recherche : "<strong>{{ query }}</strong>"
+                    {% else %}
+                        Aucun ticket disponible pour le moment.
+                    {% endif %}
+                </div>
+                <a href="{% url 'home' %}" class="btn btn-secondary btn-sm">Afficher tous les tickets</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

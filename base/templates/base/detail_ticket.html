@@ -1,0 +1,134 @@
+{% extends 'base/layout.html' %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h3 class="mb-0">Ticket #{{ ticket.id }} - {{ ticket.titre }}</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-primary">{{ ticket.get_statut_display }}</span>
+                    <span class="badge bg-light text-dark border">{{ ticket.get_priorite_display }}</span>
+                    <span class="badge bg-light text-dark border">{{ ticket.categorie }}</span>
+                    {% if ticket.sla_depasse %}
+                        <span class="badge bg-danger">SLA dépassé</span>
+                    {% endif %}
+                </div>
+
+                <p class="mb-3">{{ ticket.description|linebreaks }}</p>
+                <p class="small text-muted mb-1">Client: {{ ticket.user.username }}</p>
+                <p class="small text-muted mb-1">Agent: {{ ticket.agent.username|default:"Non assigné" }}</p>
+                <p class="small text-muted mb-1">Créé le {{ ticket.date_creation|date:"d/m/Y H:i" }}</p>
+                <p class="small text-muted mb-0">Temps estimé: {{ ticket.temps_resolution_estime }}h</p>
+
+                {% if ticket.fichier_joint %}
+                    <hr>
+                    <a href="{{ ticket.fichier_joint.url }}" class="btn btn-sm btn-outline-dark" target="_blank">
+                        <i class="fas fa-paperclip me-1"></i>Voir la pièce jointe
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Commentaires</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="mb-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="commentaire">
+                    {{ commentaire_form.contenu }}
+                    {{ commentaire_form.contenu.errors }}
+                    <button type="submit" class="btn btn-primary mt-2">Ajouter</button>
+                </form>
+
+                {% for commentaire in ticket.commentaires.all %}
+                    <div class="border-top py-3">
+                        <div class="small text-muted">{{ commentaire.auteur.username }} - {{ commentaire.date_creation|date:"d/m/Y H:i" }}</div>
+                        <div>{{ commentaire.contenu|linebreaks }}</div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">Aucun commentaire pour ce ticket.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        {% if peut_gerer %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Gestion agent</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="gestion">
+                        <div class="mb-3">
+                            <label class="form-label">Statut</label>
+                            {{ gestion_form.statut }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Agent assigné</label>
+                            {{ gestion_form.agent }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Temps estimé en heures</label>
+                            {{ gestion_form.temps_resolution_estime }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Réponse prédéfinie</label>
+                            {{ gestion_form.modele_reponse }}
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">Mettre à jour</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if peut_evaluer %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Satisfaction</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="satisfaction">
+                        <div class="mb-3">
+                            <label class="form-label">Note</label>
+                            {{ satisfaction_form.note }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Commentaire</label>
+                            {{ satisfaction_form.commentaire }}
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Envoyer</button>
+                    </form>
+                </div>
+            </div>
+        {% elif satisfaction %}
+            <div class="alert alert-success">Satisfaction: {{ satisfaction.note }}/5</div>
+        {% endif %}
+
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Historique</h5>
+            </div>
+            <div class="card-body">
+                {% for item in ticket.historique.all %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <div>{{ item.action }}</div>
+                        <div class="small text-muted">{{ item.auteur.username|default:"Système" }} - {{ item.date_creation|date:"d/m/Y H:i" }}</div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">Aucune action enregistrée.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
